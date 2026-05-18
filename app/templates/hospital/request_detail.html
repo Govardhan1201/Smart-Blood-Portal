@@ -1,0 +1,57 @@
+{% extends "base.html" %}{% block title %}Request Detail — Hospital{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex align-items-center gap-3 mb-4">
+    <a href="{{ url_for('hospital.dashboard') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i></a>
+    <h3 class="fw-bold mb-0">Request #{{ req.id }}</h3>
+    <span class="badge bg-{{ req.urgency_class }} fs-6">{{ req.urgency }}</span>
+    <span class="badge bg-{{ req.status_class }} fs-6">{{ req.status }}</span>
+  </div>
+  <div class="row g-4">
+    <div class="col-md-4">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <h6 class="fw-bold">Request Details</h6>
+          <table class="table table-sm table-borderless">
+            <tr><td class="text-muted">Blood Type</td><td><span class="badge bg-danger fs-6">{{ req.blood_type }}</span></td></tr>
+            <tr><td class="text-muted">Units</td><td>{{ req.units_needed }}</td></tr>
+            <tr><td class="text-muted">Notes</td><td>{{ req.patient_notes or '—' }}</td></tr>
+            <tr><td class="text-muted">Created</td><td>{{ req.created_at.strftime('%d %b %Y') }}</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-8">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-0 pt-4"><h5 class="fw-bold mb-0">Matched Donors ({{ matches|length }})</h5></div>
+        <div class="card-body p-0">
+          {% if matches %}
+          <div class="list-group list-group-flush">
+            {% for m in matches %}
+            <div class="list-group-item">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <strong>{{ m.donor.user.full_name }}</strong>
+                  <span class="badge bg-danger ms-2">{{ m.donor.blood_type }}</span>
+                  <div class="text-muted small">{{ "%.1f"|format(m.distance_km or 0) }} km · {{ m.donor.user.phone or 'N/A' }}</div>
+                </div>
+                {% if m.response=='Accepted' %}<span class="badge bg-success">✅ Accepted</span>
+                {% elif m.response=='Declined' %}<span class="badge bg-secondary">Declined</span>
+                {% else %}<span class="badge bg-warning text-dark">Pending</span>{% endif %}
+              </div>
+              {% if m.response=='Accepted' and m.donor.user.phone %}
+              <div class="mt-2 d-flex gap-2">
+                <a href="tel:{{ m.donor.user.phone }}" class="btn btn-success btn-sm"><i class="bi bi-telephone"></i> Call</a>
+                <a href="https://wa.me/{{ m.donor.user.phone|replace('+','') }}" target="_blank" class="btn btn-sm" style="background:#25D366;color:#fff"><i class="bi bi-whatsapp"></i></a>
+              </div>
+              {% endif %}
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}<div class="p-4 text-center text-muted">No donors matched.</div>{% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

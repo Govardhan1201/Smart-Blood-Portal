@@ -1,0 +1,21 @@
+{
+  "nav.home": "హోమ్",
+  "nav.find_donors": "దాతలను కనుగొనండి",
+  "nav.blood_banks": "బ్లడ్ బ్యాంకులు",
+  "home.hero_title": "జీవితాలను రక్షించండి. రక్తం దానం చేయండి. హీరో అవండి.",
+  "home.hero_subtitle": "విశాఖపట్నంలో నిమిషాల్లో అనుకూల రక్త దాతలతో అనుసంధానించండి.",
+  "home.become_donor": "దాతగా మారండి",
+  "home.request_blood": "రక్తం అభ్యర్థించండి",
+  "home.sos": "అత్యవసర SOS",
+  "donor.dashboard": "దాత డ్యాష్‌బోర్డ్",
+  "donor.profile": "నా ప్రొఫైల్",
+  "donor.history": "దానాల చరిత్ర",
+  "seeker.dashboard": "సీకర్ డ్యాష్‌బోర్డ్",
+  "seeker.new_request": "కొత్త అభ్యర్థన",
+  "btn.save": "సేవ్ చేయండి",
+  "btn.cancel": "రద్దు చేయండి",
+  "btn.submit": "సమర్పించండి",
+  "btn.login": "లాగిన్",
+  "btn.signup": "సైన్ అప్",
+  "btn.logout": "లాగ్అవుట్"
+}

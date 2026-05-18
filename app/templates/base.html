@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}BloodConnect — Visakhapatnam{% endblock %}</title>
+  <meta name="description" content="{% block meta_desc %}Smart Blood Donor & Emergency Response Portal for Visakhapatnam.{% endblock %}"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet"/>
+  <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet"/>
+  {% block extra_css %}{% endblock %}
+</head>
+<body class="{% if current_user.is_authenticated %}role-{{ current_user.role }}{% endif %}">
+
+{% if not current_user.is_authenticated %}
+{# ══════════════════════════════════════════════════════════════════════════════
+   PUBLIC NAVBAR — Visitors / Guests only
+══════════════════════════════════════════════════════════════════════════════ #}
+<nav class="navbar navbar-expand-lg sticky-top" id="mainNavbar">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('public.home') }}">
+      <span class="brand-icon">🩸</span>
+      <span class="brand-text">Blood<span>Connect</span></span>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('public.home') }}"><i class="bi bi-house"></i> {{ t('nav.home') }}</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('public.directory') }}"><i class="bi bi-people"></i> {{ t('nav.find_donors') }}</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('public.inventory') }}"><i class="bi bi-droplet-half"></i> {{ t('nav.blood_banks') }}</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('public.about_donation') }}"><i class="bi bi-heart-pulse"></i> About Donation</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('public.help_page') }}"><i class="bi bi-chat-dots"></i> Help</a></li>
+        <li class="nav-item">
+          <a class="nav-link text-danger fw-bold pulse-link" href="{{ url_for('public.sos') }}">
+            <i class="bi bi-exclamation-octagon-fill"></i> SOS Emergency
+          </a>
+        </li>
+      </ul>
+      <div class="d-flex align-items-center gap-3">
+        <div class="dropdown">
+          <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+            🌐 {{ SUPPORTED_LANGUAGES.get(session.get('lang','en'), 'English') }}
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            {% for code, label in SUPPORTED_LANGUAGES.items() %}
+            <li><a class="dropdown-item {% if session.get('lang','en')==code %}active{% endif %}" href="{{ url_for('public.set_lang', code=code) }}">{{ label }}</a></li>
+            {% endfor %}
+          </ul>
+        </div>
+        <a href="{{ url_for('auth.login') }}" class="btn btn-sm btn-outline-teal">Login</a>
+        <a href="{{ url_for('auth.signup') }}" class="btn btn-sm btn-teal">Sign Up</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+{% else %}
+{# ══════════════════════════════════════════════════════════════════════════════
+   ROLE-SPECIFIC NAVBARS — Authenticated users only
+══════════════════════════════════════════════════════════════════════════════ #}
+
+{% set role = current_user.role %}
+{% set fname = current_user.full_name.split()[0] %}
+
+{# ── ADMIN NAVBAR ──────────────────────────────────────────────────────────── #}
+{% if role == 'admin' %}
+<nav class="role-nav role-nav-admin sticky-top">
+  <div class="container-fluid px-4">
+    <div class="d-flex align-items-center justify-content-between">
+      <div class="d-flex align-items-center gap-4">
+        <a href="{{ url_for('admin.dashboard') }}" class="role-brand">
+          🩸 BloodConnect <span class="role-badge-nav">ADMIN</span>
+        </a>
+        <div class="role-links">
+          <a href="{{ url_for('admin.dashboard') }}" class="role-link"><i class="bi bi-speedometer2"></i> Dashboard</a>
+          <a href="{{ url_for('public.directory') }}" class="role-link"><i class="bi bi-people"></i> All Donors</a>
+          <a href="{{ url_for('public.inventory') }}" class="role-link"><i class="bi bi-droplet-half"></i> Inventory</a>
+          <a href="{{ url_for('public.help_page') }}" class="role-link"><i class="bi bi-gear"></i> System</a>
+        </div>
+      </div>
+      <div class="d-flex align-items-center gap-3">
+        <span class="role-user"><i class="bi bi-shield-fill me-1"></i> {{ fname }}</span>
+        <a href="{{ url_for('auth.logout') }}" class="role-logout"><i class="bi bi-box-arrow-right"></i> Logout</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+{# ── DONOR NAVBAR ──────────────────────────────────────────────────────────── #}
+{% elif role == 'donor' %}
+<nav class="role-nav role-nav-donor sticky-top">
+  <div class="container-fluid px-4">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+      <div class="d-flex align-items-center gap-4 flex-wrap">
+        <a href="{{ url_for('donor.dashboard') }}" class="role-brand">
+          🩸 BloodConnect <span class="role-badge-nav">DONOR</span>
+        </a>
+        <div class="role-links">
+          <a href="{{ url_for('donor.dashboard') }}" class="role-link"><i class="bi bi-speedometer2"></i> Dashboard</a>
+          <a href="{{ url_for('donor.profile') }}" class="role-link"><i class="bi bi-person-circle"></i> My Profile</a>
+          <a href="{{ url_for('donor.history') }}" class="role-link"><i class="bi bi-clock-history"></i> History</a>
+        </div>
+      </div>
+      <div class="d-flex align-items-center gap-3">
+        <span class="role-user"><i class="bi bi-heart-fill text-danger me-1"></i> {{ fname }}</span>
+        <a href="{{ url_for('auth.logout') }}" class="role-logout"><i class="bi bi-box-arrow-right"></i> Logout</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+{# ── SEEKER NAVBAR ─────────────────────────────────────────────────────────── #}
+{% elif role == 'seeker' %}
+<nav class="role-nav role-nav-seeker sticky-top">
+  <div class="container-fluid px-4">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+      <div class="d-flex align-items-center gap-4 flex-wrap">
+        <a href="{{ url_for('seeker.dashboard') }}" class="role-brand">
+          🩸 BloodConnect <span class="role-badge-nav">SEEKER</span>
+        </a>
+        <div class="role-links">
+          <a href="{{ url_for('seeker.dashboard') }}" class="role-link"><i class="bi bi-speedometer2"></i> Dashboard</a>
+          <a href="{{ url_for('seeker.new_request') }}" class="role-link role-link-primary"><i class="bi bi-plus-circle-fill"></i> New Request</a>
+          <a href="{{ url_for('public.inventory') }}" class="role-link"><i class="bi bi-droplet-half"></i> Find Blood</a>
+          <a href="{{ url_for('public.directory') }}" class="role-link"><i class="bi bi-people"></i> Donors</a>
+          <a href="{{ url_for('public.sos') }}" class="role-link role-link-sos"><i class="bi bi-exclamation-octagon-fill"></i> SOS Emergency</a>
+        </div>
+      </div>
+      <div class="d-flex align-items-center gap-3">
+        <span class="role-user"><i class="bi bi-person-fill me-1"></i> {{ fname }}</span>
+        <a href="{{ url_for('auth.logout') }}" class="role-logout"><i class="bi bi-box-arrow-right"></i> Logout</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+{# ── HOSPITAL NAVBAR ───────────────────────────────────────────────────────── #}
+{% elif role == 'hospital' %}
+<nav class="role-nav role-nav-hospital sticky-top">
+  <div class="container-fluid px-4">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+      <div class="d-flex align-items-center gap-4 flex-wrap">
+        <a href="{{ url_for('hospital.dashboard') }}" class="role-brand">
+          🩸 BloodConnect <span class="role-badge-nav">HOSPITAL</span>
+        </a>
+        <div class="role-links">
+          <a href="{{ url_for('hospital.dashboard') }}" class="role-link"><i class="bi bi-speedometer2"></i> Dashboard</a>
+          <a href="{{ url_for('hospital.inventory') }}" class="role-link"><i class="bi bi-droplet-half"></i> Inventory</a>
+          <a href="{{ url_for('hospital.new_request') }}" class="role-link"><i class="bi bi-plus-circle"></i> New Request</a>
+          <a href="{{ url_for('public.directory') }}" class="role-link"><i class="bi bi-search"></i> Find Donors</a>
+        </div>
+      </div>
+      <div class="d-flex align-items-center gap-3">
+        <span class="role-user"><i class="bi bi-building-fill me-1"></i> {{ fname }}</span>
+        <a href="{{ url_for('auth.logout') }}" class="role-logout"><i class="bi bi-box-arrow-right"></i> Logout</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+{# ── BLOOD BANK NAVBAR ─────────────────────────────────────────────────────── #}
+{% elif role == 'blood_bank' %}
+<nav class="role-nav role-nav-bloodbank sticky-top">
+  <div class="container-fluid px-4">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+      <div class="d-flex align-items-center gap-4 flex-wrap">
+        <a href="{{ url_for('blood_bank.dashboard') }}" class="role-brand">
+          🩸 BloodConnect <span class="role-badge-nav">BLOOD BANK</span>
+        </a>
+        <div class="role-links">
+          <a href="{{ url_for('blood_bank.dashboard') }}" class="role-link"><i class="bi bi-speedometer2"></i> Dashboard</a>
+          <a href="{{ url_for('blood_bank.inventory') }}" class="role-link"><i class="bi bi-droplet-half"></i> Inventory</a>
+          <a href="{{ url_for('public.directory') }}" class="role-link"><i class="bi bi-people"></i> Find Donors</a>
+          <a href="{{ url_for('public.inventory') }}" class="role-link"><i class="bi bi-search"></i> Blood Banks</a>
+        </div>
+      </div>
+      <div class="d-flex align-items-center gap-3">
+        <span class="role-user"><i class="bi bi-heart-fill me-1"></i> {{ fname }}</span>
+        <a href="{{ url_for('auth.logout') }}" class="role-logout"><i class="bi bi-box-arrow-right"></i> Logout</a>
+      </div>
+    </div>
+  </div>
+</nav>
+{% endif %}
+{% endif %}
+
+{# ══════════════════════════════════════════════════════════════════════════════
+   FLASH MESSAGES
+══════════════════════════════════════════════════════════════════════════════ #}
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="container mt-3" id="flashContainer">
+  {% for category, message in messages %}
+  <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm" role="alert">
+    {% if category == 'success' %}<i class="bi bi-check-circle-fill me-2"></i>
+    {% elif category == 'danger' %}<i class="bi bi-exclamation-triangle-fill me-2"></i>
+    {% elif category == 'warning' %}<i class="bi bi-exclamation-circle-fill me-2"></i>
+    {% else %}<i class="bi bi-info-circle-fill me-2"></i>{% endif %}
+    {{ message }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
+{# ══════════════════════════════════════════════════════════════════════════════
+   MAIN CONTENT
+══════════════════════════════════════════════════════════════════════════════ #}
+<main>{% block content %}{% endblock %}</main>
+
+{# ══════════════════════════════════════════════════════════════════════════════
+   FOOTER — only for guests
+══════════════════════════════════════════════════════════════════════════════ #}
+{% if not current_user.is_authenticated %}
+<footer class="site-footer mt-5">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <span style="font-size:24px">🩸</span>
+          <span class="fw-bold fs-5 text-white">BloodConnect</span>
+        </div>
+        <p class="text-muted small">Connecting donors, seekers, hospitals, and blood banks across Visakhapatnam. Every drop counts.</p>
+      </div>
+      <div class="col-md-2">
+        <h6 class="text-white mb-3">Quick Links</h6>
+        <ul class="list-unstyled footer-links">
+          <li><a href="{{ url_for('public.home') }}">Home</a></li>
+          <li><a href="{{ url_for('public.directory') }}">Find Donors</a></li>
+          <li><a href="{{ url_for('public.inventory') }}">Blood Banks</a></li>
+          <li><a href="{{ url_for('public.sos') }}">SOS Emergency</a></li>
+        </ul>
+      </div>
+      <div class="col-md-3">
+        <h6 class="text-white mb-3">Emergency Contacts</h6>
+        <ul class="list-unstyled footer-links">
+          <li><i class="bi bi-telephone-fill text-danger me-2"></i>108 — Ambulance</li>
+          <li><i class="bi bi-telephone-fill text-danger me-2"></i>1910 — Blood Bank Helpline</li>
+          <li><i class="bi bi-telephone-fill text-danger me-2"></i>0891-2754000 — KGH Hospital</li>
+        </ul>
+      </div>
+      <div class="col-md-3">
+        <h6 class="text-white mb-3">Important Note</h6>
+        <p class="text-muted small">⚠️ Health reports uploaded here are for preliminary review only. Final donor eligibility requires formal medical screening by qualified healthcare professionals.</p>
+      </div>
+    </div>
+    <hr class="border-secondary mt-4"/>
+    <div class="text-center text-muted small pb-3">
+      © 2024 BloodConnect Visakhapatnam. Built for NSRIT Hackathon. ❤️
+    </div>
+  </div>
+</footer>
+{% else %}
+{# Minimal footer for logged-in users #}
+<footer class="role-footer mt-auto">
+  <div class="container-fluid px-4 py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <span class="text-muted small">© 2024 BloodConnect Visakhapatnam · NSRIT Hackathon</span>
+    <div class="d-flex gap-3">
+      <a href="{{ url_for('public.about_donation') }}" class="text-muted small text-decoration-none">About Donation</a>
+      <a href="{{ url_for('public.help_page') }}" class="text-muted small text-decoration-none">Help</a>
+      <a href="{{ url_for('auth.logout') }}" class="text-danger small text-decoration-none">Logout</a>
+    </div>
+  </div>
+</footer>
+{% endif %}
+
+<!-- Floating Chatbot Widget -->
+<div class="chat-widget-container">
+  <button id="chatToggleBtn" class="chatbot-fab shadow-lg" title="Ask BloodConnect AI">
+    <i class="bi bi-chat-dots-fill"></i>
+  </button>
+  <div id="chatWindow" class="chat-window shadow-lg d-none">
+    <div class="chat-header bg-danger text-white d-flex justify-content-between align-items-center p-3 rounded-top">
+      <div>
+        <i class="bi bi-robot me-2"></i><strong>BloodConnect AI</strong>
+        <div class="small text-white-50 lh-1">Instant Help & Triage</div>
+      </div>
+      <button id="chatCloseBtn" class="btn btn-sm btn-link text-white p-0"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div id="chatBody" class="chat-body p-3 overflow-auto" style="height:300px; background:#f8fafc;">
+      <div class="chat-message bot-message mb-3 bg-white p-2 rounded shadow-sm border" style="width:fit-content; max-width:85%;">
+        👋 Hello! I'm the BloodConnect AI Assistant. Ask me about blood compatibility, registration, or emergencies.
+      </div>
+    </div>
+    <div class="chat-footer p-2 border-top bg-white rounded-bottom">
+      <form id="chatForm" class="d-flex gap-2">
+        <input type="text" id="chatInput" class="form-control form-control-sm" placeholder="Type your question..." autocomplete="off">
+        <button type="submit" class="btn btn-danger btn-sm"><i class="bi bi-send-fill"></i></button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

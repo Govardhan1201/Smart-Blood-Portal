@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Seeker Dashboard — BloodConnect{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h3 class="fw-bold mb-0">🏥 Seeker Dashboard</h3>
+      <p class="text-muted mb-0">Welcome, {{ current_user.full_name }}</p>
+    </div>
+    <a href="{{ url_for('seeker.new_request') }}" class="btn btn-danger fw-600">
+      <i class="bi bi-plus-circle me-2"></i>New Blood Request
+    </a>
+  </div>
+
+  <!-- Stats -->
+  <div class="row g-3 mb-4">
+    {% set total = requests|length %}
+    {% set pending = requests|selectattr('status','in',['Pending','Matched'])|list|length %}
+    {% set fulfilled = requests|selectattr('status','equalto','Completed')|list|length %}
+    <div class="col-6 col-md-3"><div class="stat-card bg-teal-soft"><div class="stat-icon">📋</div><div class="stat-value">{{ total }}</div><div class="stat-label">Total Requests</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat-card bg-orange-soft"><div class="stat-icon">⏳</div><div class="stat-value">{{ pending }}</div><div class="stat-label">Active</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat-card bg-green-soft"><div class="stat-icon">✅</div><div class="stat-value">{{ fulfilled }}</div><div class="stat-label">Fulfilled</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat-card bg-red-soft"><div class="stat-icon">🚨</div><div class="stat-value"><a href="{{ url_for('public.sos') }}" class="text-decoration-none text-danger">SOS</a></div><div class="stat-label">Emergency</div></div></div>
+  </div>
+
+  <!-- Requests Table -->
+  <div class="card border-0 shadow-sm">
+    <div class="card-header bg-white border-0 pt-4 d-flex justify-content-between">
+      <h5 class="fw-bold mb-0">My Blood Requests</h5>
+    </div>
+    <div class="card-body p-0">
+      {% if requests %}
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead class="table-light"><tr>
+            <th>Blood Type</th><th>Units</th><th>Urgency</th><th>Hospital</th><th>Status</th><th>Date</th><th>Actions</th>
+          </tr></thead>
+          <tbody>
+          {% for r in requests %}
+          <tr>
+            <td><span class="badge bg-danger fs-6">{{ r.blood_type }}</span></td>
+            <td>{{ r.units_needed }}</td>
+            <td><span class="badge bg-{{ r.urgency_class }}">{{ r.urgency }}</span></td>
+            <td>{{ r.hospital_name or '—' }}</td>
+            <td><span class="badge bg-{{ r.status_class }}">{{ r.status }}</span></td>
+            <td class="text-muted small">{{ r.created_at.strftime('%d %b') }}</td>
+            <td>
+              <a href="{{ url_for('seeker.request_detail', req_id=r.id) }}" class="btn btn-sm btn-outline-teal">View</a>
+              {% if r.status in ['Pending','Matched'] %}
+              <form method="POST" action="{{ url_for('seeker.cancel_request', req_id=r.id) }}" class="d-inline">
+                <button class="btn btn-sm btn-outline-secondary" onclick="return confirm('Cancel this request?')">Cancel</button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state p-5 text-center">
+        <div style="font-size:56px">🩸</div>
+        <h5 class="mt-3">No Requests Yet</h5>
+        <p class="text-muted">Create your first blood request and we'll find compatible donors nearby.</p>
+        <a href="{{ url_for('seeker.new_request') }}" class="btn btn-danger">Request Blood Now</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

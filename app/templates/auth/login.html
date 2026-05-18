@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Login — BloodConnect{% endblock %}
+{% block content %}
+<div class="min-vh-80 d-flex align-items-center py-5" style="background:linear-gradient(135deg,#f0fdf4 0%,#e0f2fe 100%)">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-5">
+        <div class="card auth-card shadow-lg border-0">
+          <div class="card-body p-5">
+            <div class="text-center mb-4">
+              <span style="font-size:48px">🩸</span>
+              <h2 class="fw-bold mt-2">Welcome Back</h2>
+              <p class="text-muted">Sign in to your BloodConnect account</p>
+            </div>
+            <form method="POST" action="{{ url_for('auth.login') }}">
+              <div class="mb-3">
+                <label class="form-label fw-500">Email Address</label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                  <input type="email" name="email" class="form-control" placeholder="you@example.com" required autofocus/>
+                </div>
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-500">Password</label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                  <input type="password" name="password" id="loginPassword" class="form-control" placeholder="••••••••" required/>
+                  <button class="btn btn-outline-secondary" type="button" onclick="togglePwd('loginPassword',this)"><i class="bi bi-eye"></i></button>
+                </div>
+              </div>
+              <div class="mb-4 form-check">
+                <input type="checkbox" class="form-check-input" name="remember" id="rememberMe"/>
+                <label class="form-check-label" for="rememberMe">Remember me</label>
+              </div>
+              <button type="submit" class="btn btn-teal w-100 py-2 fw-600">
+                <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+              </button>
+            </form>
+            <hr class="my-4"/>
+            <p class="text-center text-muted mb-0">
+              Don't have an account? <a href="{{ url_for('auth.signup') }}" class="text-teal fw-600">Sign Up</a>
+            </p>
+            <div class="mt-4 p-3 bg-light rounded-3">
+              <p class="text-muted small mb-2 fw-600">Demo Credentials (click to auto-fill):</p>
+              <div class="d-flex flex-column gap-1" style="font-size:12px">
+                <div class="d-flex justify-content-between align-items-center p-1 rounded hover-bg">
+                  <span><span class="badge bg-secondary">Admin</span> admin@bloodportal.com</span>
+                  <button type="button" class="btn btn-xs btn-outline-secondary" onclick="fillDemo('admin@bloodportal.com','Admin@1234')">Fill</button>
+                </div>
+                <div class="d-flex justify-content-between align-items-center p-1 rounded">
+                  <span><span class="badge bg-danger">Donor</span> donor1@test.com</span>
+                  <button type="button" class="btn btn-xs btn-outline-secondary" onclick="fillDemo('donor1@test.com','Donor@1234')">Fill</button>
+                </div>
+                <div class="d-flex justify-content-between align-items-center p-1 rounded">
+                  <span><span class="badge bg-info">Seeker</span> seeker1@test.com</span>
+                  <button type="button" class="btn btn-xs btn-outline-secondary" onclick="fillDemo('seeker1@test.com','Seeker@1234')">Fill</button>
+                </div>
+                <div class="d-flex justify-content-between align-items-center p-1 rounded">
+                  <span><span class="badge bg-warning text-dark">Hospital</span> hospital1@test.com</span>
+                  <button type="button" class="btn btn-xs btn-outline-secondary" onclick="fillDemo('hospital1@test.com','Hospital@1234')">Fill</button>
+                </div>
+                <div class="d-flex justify-content-between align-items-center p-1 rounded">
+                  <span><span class="badge bg-success">Blood Bank</span> bloodbank1@test.com</span>
+                  <button type="button" class="btn btn-xs btn-outline-secondary" onclick="fillDemo('bloodbank1@test.com','BloodBank@1234')">Fill</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}<script>
+function togglePwd(id, btn) {
+  const inp = document.getElementById(id);
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+  btn.innerHTML = inp.type === 'password' ? '<i class="bi bi-eye"></i>' : '<i class="bi bi-eye-slash"></i>';
+}
+function fillDemo(email, pwd) {
+  document.querySelector('input[name="email"]').value = email;
+  document.getElementById('loginPassword').value = pwd;
+}
+</script>{% endblock %}

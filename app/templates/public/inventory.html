@@ -1,0 +1,58 @@
+{% extends "base.html" %}{% block title %}Public Blood Bank Inventory{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h3 class="fw-bold mb-1">🏦 Blood Bank Inventory</h3>
+  <p class="text-muted mb-4">Real-time blood availability across Visakhapatnam</p>
+  <!-- Filters -->
+  <form method="GET" class="card border-0 shadow-sm p-3 mb-4">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-4"><input type="text" name="city" class="form-control" placeholder="🔍 Search by city" value="{{ filters.city }}"/></div>
+      <div class="col-md-3"><select name="blood_group" class="form-select"><option value="">All Blood Groups</option>{% for bg in blood_groups %}<option value="{{ bg }}" {% if filters.blood_group==bg %}selected{% endif %}>{{ bg }}</option>{% endfor %}</select></div>
+      <div class="col-md-3"><select name="rh_factor" class="form-select"><option value="">All Rh Factors</option>{% for rh in rh_factors %}<option value="{{ rh }}" {% if filters.rh_factor==rh %}selected{% endif %}>{{ rh }}</option>{% endfor %}</select></div>
+      <div class="col-md-2"><button type="submit" class="btn btn-teal w-100">Search</button></div>
+    </div>
+  </form>
+  {% if banks %}
+  {% for bank in banks %}
+  {% set bank_items = inventory|selectattr('owner_type','equalto','blood_bank')|selectattr('owner_id','equalto',bank.id)|list %}
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white border-0 pt-4 pb-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <div>
+        <h5 class="fw-bold mb-0">🏦 {{ bank.bank_name }}</h5>
+        <span class="text-muted small"><i class="bi bi-geo-alt me-1"></i>{{ bank.city or 'Visakhapatnam' }} · {{ bank.address or '' }}</span>
+      </div>
+      <div class="d-flex gap-2">
+        {% if bank.contact_phone %}<a href="tel:{{ bank.contact_phone }}" class="btn btn-sm btn-outline-teal"><i class="bi bi-telephone"></i> {{ bank.contact_phone }}</a>{% endif %}
+        {% if bank.whatsapp %}<a href="https://wa.me/{{ bank.whatsapp|replace('+','') }}" target="_blank" class="btn btn-sm" style="background:#25D366;color:#fff"><i class="bi bi-whatsapp"></i> WhatsApp</a>{% endif %}
+      </div>
+    </div>
+    <div class="card-body">
+      {% if bank_items %}
+      <div class="row g-2">
+        {% for inv in bank_items %}
+        <div class="col-6 col-md-3 col-lg-2">
+          <div class="text-center p-2 rounded-3 border {% if inv.is_low_stock %}border-danger bg-danger-soft{% elif inv.is_expired %}bg-light text-muted{% else %}border-0 bg-teal-soft{% endif %}">
+            <div class="fw-bold fs-5 {% if inv.is_low_stock %}text-danger{% else %}text-teal{% endif %}">{{ inv.blood_type }}</div>
+            <div class="fw-bold fs-4">{{ inv.units_available }}</div>
+            <div class="small text-muted">units</div>
+            {% if inv.is_low_stock %}<span class="badge bg-danger" style="font-size:9px">Low</span>{% endif %}
+            {% if inv.is_expired %}<span class="badge bg-secondary" style="font-size:9px">Expired</span>{% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="text-muted small mb-0">No inventory data available for this blood bank.</p>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+  {% else %}
+  <div class="empty-state card border-0 shadow-sm p-5 text-center">
+    <div style="font-size:56px">🏦</div>
+    <h5 class="mt-3">No Blood Banks Found</h5>
+    <p class="text-muted">Try adjusting your search filters.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

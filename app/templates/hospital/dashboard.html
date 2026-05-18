@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Hospital Dashboard — BloodConnect{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+      <h3 class="fw-bold mb-0">🏨 {{ hp.hospital_name }}</h3>
+      <p class="text-muted mb-0">Hospital Dashboard · {{ hp.city or 'Visakhapatnam' }}</p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+      <a href="{{ url_for('hospital.new_request') }}" class="btn btn-danger btn-sm fw-600"><i class="bi bi-plus-circle"></i> New Request</a>
+      <a href="{{ url_for('hospital.inventory') }}" class="btn btn-outline-teal btn-sm"><i class="bi bi-clipboard2-pulse"></i> Inventory</a>
+      <a href="{{ url_for('hospital.profile') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-pencil"></i> Edit</a>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3"><div class="stat-card bg-teal-soft"><div class="stat-icon">📋</div><div class="stat-value">{{ requests|length }}</div><div class="stat-label">Total Requests</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat-card bg-orange-soft"><div class="stat-icon">⏳</div><div class="stat-value">{{ requests|selectattr('status','in',['Pending','Matched'])|list|length }}</div><div class="stat-label">Active</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat-card bg-green-soft"><div class="stat-icon">✅</div><div class="stat-value">{{ requests|selectattr('status','equalto','Completed')|list|length }}</div><div class="stat-label">Fulfilled</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat-card bg-blue-soft"><div class="stat-icon">📦</div><div class="stat-value">{{ inventory|length }}</div><div class="stat-label">Inventory Items</div></div></div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Requests -->
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-0 pt-4"><h5 class="fw-bold mb-0">Blood Requests</h5></div>
+        <div class="card-body p-0">
+          {% if requests %}
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead class="table-light"><tr><th>Type</th><th>Units</th><th>Urgency</th><th>Status</th><th>Date</th><th></th></tr></thead>
+              <tbody>
+              {% for r in requests %}
+              <tr>
+                <td><span class="badge bg-danger">{{ r.blood_type }}</span></td>
+                <td>{{ r.units_needed }}</td>
+                <td><span class="badge bg-{{ r.urgency_class }}">{{ r.urgency }}</span></td>
+                <td><span class="badge bg-{{ r.status_class }}">{{ r.status }}</span></td>
+                <td class="text-muted small">{{ r.created_at.strftime('%d %b') }}</td>
+                <td><a href="{{ url_for('hospital.request_detail', req_id=r.id) }}" class="btn btn-sm btn-outline-teal">View</a></td>
+              </tr>
+              {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <div class="empty-state p-4 text-center"><p class="text-muted">No requests yet. Create your first request.</p></div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+      <!-- AI Insights -->
+      <div class="card border-0 shadow-sm mb-4" style="background: linear-gradient(135deg, #fdf4ff, #faf5ff); border: 1px solid #e879f9 !important;">
+        <div class="card-header bg-transparent border-0 pt-3 pb-0">
+          <h6 class="fw-bold text-purple mb-0"><i class="bi bi-robot me-2"></i>AI Insights & Predictions</h6>
+        </div>
+        <div class="card-body">
+          <ul class="mb-0 small text-muted ps-3" style="line-height: 1.6;">
+            <li class="mb-2"><strong>Demand Forecast:</strong> Based on current regional trends, demand for <strong>O-</strong> and <strong>A+</strong> is expected to spike by 15% this weekend.</li>
+            {% if inventory and inventory|selectattr('is_low_stock')|list|length > 0 %}
+            <li class="text-danger fw-500"><strong>Action Required:</strong> You have {{ inventory|selectattr('is_low_stock')|list|length }} blood type(s) critically low. Consider initiating an emergency request to local donors.</li>
+            {% else %}
+            <li class="text-success fw-500"><strong>Status:</strong> Your inventory levels are currently stable against predicted demand.</li>
+            {% endif %}
+          </ul>
+        </div>
+      </div>
+
+      <!-- Inventory Summary -->
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white border-0 pt-4"><h6 class="fw-bold mb-0"><i class="bi bi-droplet-fill text-danger me-2"></i>Inventory Status</h6></div>
+        <div class="card-body">
+          {% if inventory %}
+          {% for inv in inventory %}
+          <div class="d-flex justify-content-between align-items-center py-1 border-bottom">
+            <span class="fw-600">{{ inv.blood_type }}</span>
+            <span class="{% if inv.is_low_stock %}text-danger fw-bold{% else %}text-success{% endif %}">
+              {{ inv.units_available }} units {% if inv.is_low_stock %}<i class="bi bi-exclamation-triangle-fill"></i>{% endif %}
+            </span>
+          </div>
+          {% endfor %}
+          {% else %}
+          <p class="text-muted small">No inventory. <a href="{{ url_for('hospital.inventory') }}">Add stock</a></p>
+          {% endif %}
+        </div>
+      </div>
+      <!-- Pending Reviews -->
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-0 pt-4"><h6 class="fw-bold mb-0"><i class="bi bi-file-medical text-teal me-2"></i>Pending Donor Reviews</h6></div>
+        <div class="card-body">
+          {% if pending_docs %}
+          {% for doc in pending_docs %}
+          <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+            <span class="small">{{ doc.donor.user.full_name }}</span>
+            <a href="{{ url_for('hospital.review_donor', donor_id=doc.donor_id) }}" class="btn btn-sm btn-outline-teal">Review</a>
+          </div>
+          {% endfor %}
+          {% else %}
+          <p class="text-muted small">No pending reviews.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

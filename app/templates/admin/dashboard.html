@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — BloodConnect{% endblock %}
+{% block content %}
+<div class="container-fluid py-4 px-4">
+  <h3 class="fw-bold mb-1">⚙️ Admin Analytics Dashboard</h3>
+  <p class="text-muted mb-4">System overview — Visakhapatnam BloodConnect</p>
+
+  <!-- Stats Cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-2"><div class="stat-card bg-teal-soft"><div class="stat-icon">🩸</div><div class="stat-value">{{ stats.total_donors }}</div><div class="stat-label">Donors</div></div></div>
+    <div class="col-6 col-md-2"><div class="stat-card bg-blue-soft"><div class="stat-icon">🏥</div><div class="stat-value">{{ stats.total_seekers }}</div><div class="stat-label">Seekers</div></div></div>
+    <div class="col-6 col-md-2"><div class="stat-card bg-orange-soft"><div class="stat-icon">🏨</div><div class="stat-value">{{ stats.total_hospitals }}</div><div class="stat-label">Hospitals</div></div></div>
+    <div class="col-6 col-md-2"><div class="stat-card bg-purple-soft"><div class="stat-icon">🏦</div><div class="stat-value">{{ stats.total_banks }}</div><div class="stat-label">Blood Banks</div></div></div>
+    <div class="col-6 col-md-2"><div class="stat-card bg-red-soft"><div class="stat-icon">📋</div><div class="stat-value">{{ stats.active_requests }}</div><div class="stat-label">Active Requests</div></div></div>
+    <div class="col-6 col-md-2"><div class="stat-card bg-green-soft"><div class="stat-icon">✅</div><div class="stat-value">{{ stats.fulfilled }}</div><div class="stat-label">Fulfilled</div></div></div>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <!-- Demand vs Supply Chart -->
+    <div class="col-md-6">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-white border-0 pt-4 fw-600"><i class="bi bi-bar-chart text-teal me-2"></i>Demand vs Supply by Blood Type</div>
+        <div class="card-body"><canvas id="demandSupplyChart" height="200"></canvas></div>
+      </div>
+    </div>
+    <!-- Blood Group Doughnut -->
+    <div class="col-md-6">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-white border-0 pt-4 fw-600"><i class="bi bi-pie-chart text-teal me-2"></i>Request Distribution</div>
+        <div class="card-body d-flex justify-content-center"><canvas id="donutChart" height="200"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Low Stock -->
+    {% if low_stock %}
+    <div class="col-md-4">
+      <div class="card border-0 shadow-sm border-danger" style="border-left:4px solid #dc2626 !important">
+        <div class="card-header bg-white border-0 pt-4 fw-600 text-danger"><i class="bi bi-exclamation-triangle-fill me-2"></i>Low Stock Alerts</div>
+        <div class="card-body">
+          {% for inv in low_stock %}
+          <div class="d-flex justify-content-between py-1 border-bottom">
+            <span class="fw-600">{{ inv.blood_type }}</span>
+            <span class="text-danger fw-bold">{{ inv.units_available }} units</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Recent Requests -->
+    <div class="col-md-{% if low_stock %}8{% else %}12{% endif %}">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-0 pt-4 fw-600">Recent Blood Requests</div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-sm table-hover mb-0">
+              <thead class="table-light"><tr><th>#</th><th>Type</th><th>Urgency</th><th>Status</th><th>Date</th><th>Action</th></tr></thead>
+              <tbody>
+              {% for r in recent_requests %}
+              <tr>
+                <td>{{ r.id }}</td>
+                <td><span class="badge bg-danger">{{ r.blood_type }}</span></td>
+                <td><span class="badge bg-{{ r.urgency_class }}">{{ r.urgency }}</span></td>
+                <td><span class="badge bg-{{ r.status_class }}">{{ r.status }}</span></td>
+                <td class="text-muted small">{{ r.created_at.strftime('%d %b') }}</td>
+                <td>
+                  {% if r.status == 'Accepted' %}
+                  <form method="POST" action="{{ url_for('admin.confirm_donation', match_id=r.matches[0].id) }}" class="d-inline">
+                    {% if r.matches %}<button class="btn btn-xs btn-success">Confirm Donation</button>{% endif %}
+                  </form>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SOS Alerts -->
+    {% if recent_sos %}
+    <div class="col-12">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-0 pt-4 fw-600 text-danger"><i class="bi bi-exclamation-octagon me-2"></i>Recent SOS Alerts</div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-sm mb-0">
+              <thead class="table-light"><tr><th>User</th><th>Blood Type</th><th>Center Alerted</th><th>Status</th><th>Time</th></tr></thead>
+              <tbody>
+              {% for s in recent_sos %}
+              <tr><td>{{ s.user.full_name }}</td><td>{{ (s.blood_group or '?') + (s.rh_factor or '') }}</td>
+                <td>{{ s.selected_center_name or '—' }}</td>
+                <td><span class="badge bg-{{ 'success' if s.status=='Resolved' else 'danger' }}">{{ s.status }}</span></td>
+                <td class="text-muted small">{{ s.created_at.strftime('%d %b %H:%M') }}</td>
+              </tr>
+              {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Users -->
+    <div class="col-12">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-0 pt-4 d-flex justify-content-between">
+          <span class="fw-600">Recent Users</span>
+          <a href="{{ url_for('admin.users') }}" class="btn btn-sm btn-outline-teal">View All</a>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-sm table-hover mb-0">
+              <thead class="table-light"><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Joined</th><th>Action</th></tr></thead>
+              <tbody>
+              {% for u in users %}
+              <tr>
+                <td>{{ u.full_name }}</td>
+                <td class="text-muted small">{{ u.email }}</td>
+                <td><span class="badge bg-secondary">{{ u.role }}</span></td>
+                <td><span class="badge bg-{{ 'success' if u.is_active else 'danger' }}">{{ 'Active' if u.is_active else 'Inactive' }}</span></td>
+                <td class="text-muted small">{{ u.created_at.strftime('%d %b %Y') }}</td>
+                <td>
+                  {% if u.role != 'admin' %}
+                  <form method="POST" action="{{ url_for('admin.toggle_user', uid=u.id) }}" class="d-inline">
+                    <button class="btn btn-xs btn-outline-{{ 'danger' if u.is_active else 'success' }}">{{ 'Deactivate' if u.is_active else 'Activate' }}</button>
+                  </form>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+// Prepare chart data from server
+const demandData = {{ blood_demand | tojson }};
+const supplyData = {{ blood_supply | tojson }};
+
+// Build labels
+const allTypes = ['O-','O+','A-','A+','B-','B+','AB-','AB+'];
+const demandMap = {}; demandData.forEach(d => demandMap[d[0]+d[1]] = d[2]);
+const supplyMap = {}; supplyData.forEach(d => supplyMap[d[0]+d[1]] = parseInt(d[2]||0));
+
+new Chart(document.getElementById('demandSupplyChart'), {
+  type: 'bar',
+  data: {
+    labels: allTypes,
+    datasets: [
+      { label: 'Demand (Requests)', data: allTypes.map(t => demandMap[t]||0), backgroundColor: 'rgba(220,38,38,0.7)', borderRadius: 6 },
+      { label: 'Supply (Units)', data: allTypes.map(t => supplyMap[t]||0), backgroundColor: 'rgba(13,148,136,0.7)', borderRadius: 6 }
+    ]
+  },
+  options: { responsive: true, plugins: { legend: { position: 'top' } }, scales: { y: { beginAtZero: true } } }
+});
+
+new Chart(document.getElementById('donutChart'), {
+  type: 'doughnut',
+  data: {
+    labels: allTypes,
+    datasets: [{ data: allTypes.map(t => demandMap[t]||0), backgroundColor: ['#dc2626','#ef4444','#f97316','#eab308','#22c55e','#0d9488','#3b82f6','#8b5cf6'], borderWidth: 2 }]
+  },
+  options: { responsive: true, plugins: { legend: { position: 'right' } } }
+});
+</script>
+{% endblock %}

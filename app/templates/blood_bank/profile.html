@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% block title %}Blood Bank Profile{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width:640px">
+  <h3 class="fw-bold mb-4">🏦 Edit Blood Bank Profile</h3>
+  <form method="POST">
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-body row g-3">
+        <div class="col-md-8"><label class="form-label">Bank Name *</label>
+          <input type="text" name="bank_name" class="form-control" value="{{ bb.bank_name }}" required/></div>
+        <div class="col-md-4"><label class="form-label">City</label>
+          <input type="text" name="city" class="form-control" value="{{ bb.city or '' }}"/></div>
+        <div class="col-12"><label class="form-label">Address</label>
+          <textarea name="address" class="form-control" rows="2">{{ bb.address or '' }}</textarea></div>
+        <div class="col-md-5"><label class="form-label">Contact Phone</label>
+          <input type="tel" name="contact_phone" class="form-control" value="{{ bb.contact_phone or '' }}"/></div>
+        <div class="col-md-5"><label class="form-label">WhatsApp</label>
+          <input type="tel" name="whatsapp" class="form-control" value="{{ bb.whatsapp or '' }}"/></div>
+        <div class="col-md-2 d-flex align-items-end">
+          <div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="is_public" id="isPublic" {% if bb.is_public %}checked{% endif %}/><label class="form-check-label" for="isPublic">Public</label></div>
+        </div>
+        <div class="col-md-5"><label class="form-label">Latitude</label>
+          <input type="number" name="latitude" id="lat" class="form-control" step="any" value="{{ bb.latitude or '' }}"/></div>
+        <div class="col-md-5"><label class="form-label">Longitude</label>
+          <input type="number" name="longitude" id="lon" class="form-control" step="any" value="{{ bb.longitude or '' }}"/></div>
+        <div class="col-md-2 d-flex align-items-end">
+          <button type="button" class="btn btn-outline-teal w-100" onclick="getLocation()"><i class="bi bi-crosshair"></i></button>
+        </div>
+      </div>
+    </div>
+    <button type="submit" class="btn btn-teal px-5 fw-600">Save</button>
+    <a href="{{ url_for('blood_bank.dashboard') }}" class="btn btn-outline-secondary ms-3">Cancel</a>
+  </form>
+</div>
+{% endblock %}
+{% block extra_js %}<script src="{{ url_for('static', filename='js/geolocation.js') }}"></script>{% endblock %}

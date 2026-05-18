@@ -1,0 +1,21 @@
+{
+  "nav.home": "होम",
+  "nav.find_donors": "दाता खोजें",
+  "nav.blood_banks": "ब्लड बैंक",
+  "home.hero_title": "जीवन बचाएं। रक्त दान करें। हीरो बनें।",
+  "home.hero_subtitle": "विशाखापट्टनम में मिनटों में संगत रक्त दाताओं से जुड़ें।",
+  "home.become_donor": "दाता बनें",
+  "home.request_blood": "रक्त की मांग करें",
+  "home.sos": "आपातकालीन SOS",
+  "donor.dashboard": "दाता डैशबोर्ड",
+  "donor.profile": "मेरी प्रोफ़ाइल",
+  "donor.history": "दान इतिहास",
+  "seeker.dashboard": "सीकर डैशबोर्ड",
+  "seeker.new_request": "नई मांग",
+  "btn.save": "सहेजें",
+  "btn.cancel": "रद्द करें",
+  "btn.submit": "जमा करें",
+  "btn.login": "लॉगिन",
+  "btn.signup": "साइन अप",
+  "btn.logout": "लॉगआउट"
+}

@@ -1,0 +1,236 @@
+{% extends "base.html" %}
+{% block title %}Sign Up — BloodConnect{% endblock %}
+{% block content %}
+<div class="py-5" style="background:linear-gradient(135deg,#f0fdf4 0%,#e0f2fe 100%)">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-7" id="signupCol">
+        <div class="card auth-card shadow-lg border-0">
+          <div class="card-body p-5">
+            <div class="text-center mb-4">
+              <span style="font-size:48px">🩸</span>
+              <h2 class="fw-bold mt-2">Create Account</h2>
+              <p class="text-muted">Join the BloodConnect community</p>
+            </div>
+            <form method="POST" action="{{ url_for('auth.signup') }}" id="signupForm">
+
+              <!-- Role Selection -->
+              <div class="mb-4">
+                <label class="form-label fw-600">I am joining as a...</label>
+                <div class="row g-2">
+                  {% for value, label in roles.items() %}
+                  <div class="col-6">
+                    <input type="radio" class="btn-check" name="role" id="role_{{ value }}"
+                           value="{{ value }}" {% if form_data.get('role') == value %}checked{% endif %} required/>
+                    <label class="btn btn-outline-secondary w-100 role-btn" for="role_{{ value }}">{{ label }}</label>
+                  </div>
+                  {% endfor %}
+                </div>
+              </div>
+
+              <!-- Common Fields -->
+              <div class="mb-3">
+                <label class="form-label fw-500" id="nameLabel">Full Name</label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="bi bi-person"></i></span>
+                  <input type="text" name="full_name" class="form-control" placeholder="Your full name"
+                         value="{{ form_data.get('full_name','') }}" required/>
+                </div>
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-500">Email Address</label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                  <input type="email" name="email" class="form-control" placeholder="you@example.com"
+                         value="{{ form_data.get('email','') }}" required/>
+                </div>
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-500">Phone Number</label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="bi bi-telephone"></i></span>
+                  <input type="tel" name="phone" class="form-control" placeholder="+91 98765 43210"
+                         value="{{ form_data.get('phone','') }}"/>
+                </div>
+              </div>
+
+              <!-- ── HOSPITAL / BLOOD BANK EXTRA FIELDS ──────────────────── -->
+              <div id="facilityFields" style="display:none">
+                <hr class="my-4"/>
+                <h6 class="fw-bold text-primary mb-3" id="facilityHeading">
+                  <i class="bi bi-building me-2"></i>Facility Details
+                </h6>
+
+                <div class="mb-3">
+                  <label class="form-label fw-500">Registration / License Number</label>
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-card-text"></i></span>
+                    <input type="text" name="reg_number" class="form-control" placeholder="MCI / State Board Reg. No."/>
+                  </div>
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label fw-500">City</label>
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-geo"></i></span>
+                    <input type="text" name="city" class="form-control" placeholder="Visakhapatnam"
+                           value="{{ form_data.get('city','') }}"/>
+                  </div>
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label fw-500">Full Address</label>
+                  <textarea name="address" class="form-control" rows="2"
+                            placeholder="Street, Area, Landmark">{{ form_data.get('address','') }}</textarea>
+                </div>
+
+                <div class="row g-3 mb-3">
+                  <div class="col-md-5">
+                    <label class="form-label fw-500">Latitude</label>
+                    <input type="number" name="latitude" id="facilityLat" class="form-control" step="any"
+                           placeholder="17.6868" value="{{ form_data.get('latitude','') }}"/>
+                  </div>
+                  <div class="col-md-5">
+                    <label class="form-label fw-500">Longitude</label>
+                    <input type="number" name="longitude" id="facilityLon" class="form-control" step="any"
+                           placeholder="83.2185" value="{{ form_data.get('longitude','') }}"/>
+                  </div>
+                  <div class="col-md-2 d-flex align-items-end">
+                    <button type="button" class="btn btn-outline-teal w-100" onclick="detectFacilityLocation()" title="Detect my location">
+                      <i class="bi bi-crosshair"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Hospital-specific -->
+                <div id="hospitalOnlyFields" style="display:none">
+                  <div class="mb-3">
+                    <label class="form-label fw-500">Facilities Available</label>
+                    <div class="d-flex flex-wrap gap-2">
+                      {% for fac in ['ICU','Emergency Ward','Blood Bank','Operation Theatre','NICU','Dialysis','Trauma Centre','Pharmacy'] %}
+                      <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="facilities" value="{{ fac }}" id="fac_{{ loop.index }}"/>
+                        <label class="form-check-label small" for="fac_{{ loop.index }}">{{ fac }}</label>
+                      </div>
+                      {% endfor %}
+                    </div>
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label fw-500">Total Beds (approx.)</label>
+                    <input type="number" name="total_beds" class="form-control" placeholder="e.g. 200" min="1"/>
+                  </div>
+                </div>
+
+                <!-- Blood Bank-specific -->
+                <div id="bloodBankOnlyFields" style="display:none">
+                  <div class="mb-3">
+                    <label class="form-label fw-500">WhatsApp Number (for urgent alerts)</label>
+                    <div class="input-group">
+                      <span class="input-group-text"><i class="bi bi-whatsapp text-success"></i></span>
+                      <input type="tel" name="whatsapp" class="form-control" placeholder="+91 XXXXX XXXXX"/>
+                    </div>
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label fw-500">Initial Inventory (units available)</label>
+                    <div class="row g-2">
+                      {% for bt in ['O+','O-','A+','A-','B+','B-','AB+','AB-'] %}
+                      <div class="col-6 col-md-3">
+                        <label class="form-label small text-center w-100">
+                          <span class="blood-badge-sm d-block mb-1">{{ bt }}</span>
+                        </label>
+                        <input type="number" name="inv_{{ bt | replace('+','pos') | replace('-','neg') }}"
+                               class="form-control form-control-sm text-center" value="0" min="0" max="9999"/>
+                      </div>
+                      {% endfor %}
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <!-- ── END FACILITY FIELDS ──────────────────────────────────── -->
+
+              <div class="row g-3 mb-3 mt-2">
+                <div class="col-6">
+                  <label class="form-label fw-500">Password</label>
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                    <input type="password" name="password" id="pwd1" class="form-control" placeholder="Min 8 chars" required/>
+                  </div>
+                </div>
+                <div class="col-6">
+                  <label class="form-label fw-500">Confirm Password</label>
+                  <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+                    <input type="password" name="confirm_password" id="pwd2" class="form-control" placeholder="Repeat" required/>
+                  </div>
+                </div>
+              </div>
+              <div id="pwdMatch" class="small mb-3 d-none"></div>
+
+              <button type="submit" class="btn btn-teal w-100 py-2 fw-600">
+                <i class="bi bi-person-plus me-2"></i>Create Account
+              </button>
+            </form>
+            <p class="text-center text-muted mt-4 mb-0">
+              Already have an account? <a href="{{ url_for('auth.login') }}" class="text-teal fw-600">Sign In</a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Password match check
+const p1 = document.getElementById('pwd1'), p2 = document.getElementById('pwd2'), msg = document.getElementById('pwdMatch');
+function checkMatch() {
+  if (!p2.value) { msg.classList.add('d-none'); return; }
+  msg.classList.remove('d-none');
+  if (p1.value === p2.value) { msg.textContent = '✅ Passwords match'; msg.className = 'small mb-3 text-success'; }
+  else { msg.textContent = '❌ Passwords do not match'; msg.className = 'small mb-3 text-danger'; }
+}
+p1.addEventListener('input', checkMatch);
+p2.addEventListener('input', checkMatch);
+
+// Role-specific fields
+const facilityBox  = document.getElementById('facilityFields');
+const hospOnly     = document.getElementById('hospitalOnlyFields');
+const bbOnly       = document.getElementById('bloodBankOnlyFields');
+const nameLabel    = document.getElementById('nameLabel');
+const facilityHead = document.getElementById('facilityHeading');
+
+document.querySelectorAll('input[name="role"]').forEach(r => {
+  r.addEventListener('change', () => {
+    const role = r.value;
+    if (role === 'hospital' || role === 'blood_bank') {
+      facilityBox.style.display = 'block';
+      hospOnly.style.display  = role === 'hospital'   ? 'block' : 'none';
+      bbOnly.style.display    = role === 'blood_bank' ? 'block' : 'none';
+      nameLabel.textContent = role === 'hospital' ? 'Hospital / Clinic Name' : 'Blood Bank Name';
+      facilityHead.innerHTML = role === 'hospital'
+        ? '<i class="bi bi-building me-2"></i>Hospital Details'
+        : '<i class="bi bi-droplet-half me-2"></i>Blood Bank Details';
+    } else {
+      facilityBox.style.display = 'none';
+      nameLabel.textContent = 'Full Name';
+    }
+  });
+});
+
+// Detect location for facility
+function detectFacilityLocation() {
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(pos => {
+      document.getElementById('facilityLat').value = pos.coords.latitude.toFixed(6);
+      document.getElementById('facilityLon').value = pos.coords.longitude.toFixed(6);
+    }, () => alert('Unable to detect location. Please enter manually.'));
+  }
+}
+
+// Trigger on page load if role already selected (form re-render after error)
+const selected = document.querySelector('input[name="role"]:checked');
+if (selected) selected.dispatchEvent(new Event('change'));
+</script>
+{% endblock %}

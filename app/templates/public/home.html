@@ -1,0 +1,412 @@
+{% extends "base.html" %}
+{% block title %}BloodConnect — Smart Blood Donor Portal, Visakhapatnam{% endblock %}
+{% block meta_desc %}Find compatible blood donors near Visakhapatnam instantly. Emergency SOS, blood bank inventory, donor matching — India's smart blood portal.{% endblock %}
+{% block content %}
+
+<!-- ══ HERO ══════════════════════════════════════════════════════════════════ -->
+<section class="hero-section">
+  <div class="container">
+    <div class="row align-items-center" style="min-height:88vh">
+      <div class="col-lg-6 py-5">
+        <div class="mb-3">
+          <span class="badge rounded-pill px-3 py-2 fw-600" style="background:rgba(220,38,38,.12);color:#dc2626;font-size:13px">
+            <span class="blink-dot"></span> Live — Visakhapatnam, Andhra Pradesh
+          </span>
+        </div>
+        <h1 class="hero-title">Give Blood. <span class="text-gradient">Save Lives.</span><br>Be a Hero.</h1>
+        <p class="hero-subtitle mt-3">India's smart blood donor portal. One unit of your blood can save <strong>up to 3 lives</strong>. Connect with compatible donors near you in minutes.</p>
+        <div class="d-flex gap-3 flex-wrap mt-4">
+          <a href="{{ url_for('auth.signup') }}" class="btn btn-danger btn-lg fw-600 px-4 shadow-sm">❤️ Donate Blood</a>
+          <a href="{{ url_for('public.inventory') }}" class="btn btn-teal btn-lg fw-600 px-4">🔍 Find Blood</a>
+          <a href="{{ url_for('public.sos') }}" class="btn btn-outline-danger btn-lg fw-600 px-4 pulse-btn">🚨 SOS Emergency</a>
+        </div>
+        <!-- Trust bar -->
+        <div class="d-flex gap-4 mt-5 flex-wrap">
+          <div class="trust-item"><span class="trust-num">{{ stats.donors }}+</span><span class="trust-label">Donors</span></div>
+          <div class="trust-item"><span class="trust-num">{{ stats.fulfilled }}+</span><span class="trust-label">Lives Saved</span></div>
+          <div class="trust-item"><span class="trust-num">{{ stats.banks }}+</span><span class="trust-label">Blood Banks</span></div>
+          <div class="trust-item"><span class="trust-num">3</span><span class="trust-label">Languages</span></div>
+        </div>
+      </div>
+      <div class="col-lg-6 d-none d-lg-flex justify-content-center align-items-center">
+        <div class="hero-visual">
+          <!-- Blood type wheel -->
+          <div class="blood-wheel-wrap">
+            <div class="blood-wheel-center">🩸</div>
+            {% for bt, color in [('O-','#dc2626'),('O+','#ef4444'),('A-','#b91c1c'),('A+','#f97316'),('B-','#7c3aed'),('B+','#8b5cf6'),('AB-','#0369a1'),('AB+','#0d9488')] %}
+            <div class="blood-segment" style="--i:{{ loop.index0 }};--color:{{ color }}">{{ bt }}</div>
+            {% endfor %}
+          </div>
+          <p class="text-center text-muted small mt-3">8 blood types — all covered</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ QUICK ACTION CARDS ════════════════════════════════════════════════════ -->
+<section class="py-5" style="background:#fff">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="action-card action-card-red">
+          <div class="action-icon">🔍</div>
+          <h5 class="fw-bold">Looking for Blood?</h5>
+          <p class="text-muted small">Check real-time availability across all blood banks in Visakhapatnam</p>
+          <div class="d-flex flex-column gap-2 mt-3">
+            <a href="{{ url_for('public.inventory') }}" class="btn btn-sm btn-outline-danger">Blood Availability →</a>
+            <a href="{{ url_for('public.directory') }}" class="btn btn-sm btn-outline-secondary">Donor Directory →</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="action-card action-card-teal">
+          <div class="action-icon">🩸</div>
+          <h5 class="fw-bold">Want to Donate?</h5>
+          <p class="text-muted small">Register as a donor, get matched to patients needing your blood type</p>
+          <div class="d-flex flex-column gap-2 mt-3">
+            <a href="{{ url_for('auth.signup') }}" class="btn btn-sm btn-outline-teal">Register as Donor →</a>
+            <a href="{{ url_for('public.about_donation') }}" class="btn btn-sm btn-outline-secondary">About Blood Donation →</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="action-card action-card-blue">
+          <div class="action-icon">🏨</div>
+          <h5 class="fw-bold">Hospital / Blood Bank?</h5>
+          <p class="text-muted small">Manage inventory, review donors, handle emergency blood requests</p>
+          <div class="d-flex flex-column gap-2 mt-3">
+            <a href="{{ url_for('auth.login') }}" class="btn btn-sm btn-outline-primary">Blood Bank Login →</a>
+            <a href="{{ url_for('auth.signup') }}" class="btn btn-sm btn-outline-secondary">Register Facility →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FACTS TICKER ══════════════════════════════════════════════════════════ -->
+<div class="facts-ticker">
+  <div class="ticker-inner">
+    <span>🩸 1 unit of blood saves up to <strong>3 lives</strong></span>
+    <span>💪 Donors are <strong>88% less likely</strong> to suffer a heart attack</span>
+    <span>❤️ Blood makes up <strong>8%</strong> of your body weight</span>
+    <span>⚡ A red blood cell completes a full body circuit in <strong>30 seconds</strong></span>
+    <span>🔬 The human body has <strong>100,000 miles</strong> of blood vessels</span>
+    <span>⏱️ You can donate every <strong>90 days</strong> — your body replenishes in 48 hours</span>
+    <span>🩸 1 unit of blood saves up to <strong>3 lives</strong></span>
+    <span>💪 Donors are <strong>88% less likely</strong> to suffer a heart attack</span>
+    <span>❤️ Blood makes up <strong>8%</strong> of your body weight</span>
+    <span>⚡ A red blood cell completes a full body circuit in <strong>30 seconds</strong></span>
+  </div>
+</div>
+
+<!-- ══ HOW IT WORKS ══════════════════════════════════════════════════════════ -->
+<section class="py-5" style="background:#f8fafc">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="section-badge">Simple & Fast</span>
+      <h2 class="fw-bold mt-2">How BloodConnect Works</h2>
+      <p class="text-muted">Four steps between a request and a life saved</p>
+    </div>
+    <div class="row g-4">
+      {% for step, icon, title, desc in [
+        ('01','📝','Register','Sign up as Donor or Seeker in under 2 minutes'),
+        ('02','🔍','Match','ABO+Rh matching engine finds donors within 10 km'),
+        ('03','📧','Alert','Top donors get instant email with one-click response'),
+        ('04','❤️','Donate','Seeker and donor connect. A life is saved!')
+      ] %}
+      <div class="col-md-3">
+        <div class="step-card text-center">
+          <div class="step-num">{{ step }}</div>
+          <div class="step-icon mt-3">{{ icon }}</div>
+          <h5 class="fw-bold mt-3">{{ title }}</h5>
+          <p class="text-muted small">{{ desc }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ══ BLOOD TYPE COMPATIBILITY ══════════════════════════════════════════════ -->
+<section class="py-5 bg-white">
+  <div class="container">
+    <div class="text-center mb-4">
+      <span class="section-badge">Medical Science</span>
+      <h2 class="fw-bold mt-2">Blood Type Compatibility</h2>
+      <p class="text-muted">Know who you can donate to — and receive from</p>
+    </div>
+    <div class="table-responsive">
+      <table class="table compat-table text-center">
+        <thead>
+          <tr class="table-dark">
+            <th>Donor →<br>Recipient ↓</th>
+            {% for bt in ['O-','O+','A-','A+','B-','B+','AB-','AB+'] %}
+            <th><span class="blood-badge-sm">{{ bt }}</span></th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% set matrix = {
+            'O-':  ['O-'],
+            'O+':  ['O-','O+'],
+            'A-':  ['O-','A-'],
+            'A+':  ['O-','O+','A-','A+'],
+            'B-':  ['O-','B-'],
+            'B+':  ['O-','O+','B-','B+'],
+            'AB-': ['O-','A-','B-','AB-'],
+            'AB+': ['O-','O+','A-','A+','B-','B+','AB-','AB+']
+          } %}
+          {% for recipient in ['O-','O+','A-','A+','B-','B+','AB-','AB+'] %}
+          <tr>
+            <td><strong><span class="blood-badge-sm">{{ recipient }}</span></strong></td>
+            {% for donor in ['O-','O+','A-','A+','B-','B+','AB-','AB+'] %}
+            <td>{% if donor in matrix[recipient] %}<span class="compat-yes">✓</span>{% else %}<span class="compat-no">✗</span>{% endif %}</td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="d-flex gap-4 justify-content-center mt-3 small text-muted">
+      <span><span class="compat-yes">✓</span> Compatible</span>
+      <span><span class="compat-no">✗</span> Not Compatible</span>
+      <span>🏆 <strong>O-</strong> = Universal Donor &nbsp;|&nbsp; <strong>AB+</strong> = Universal Recipient</span>
+    </div>
+  </div>
+</section>
+
+<!-- ══ BENEFITS OF DONATING ══════════════════════════════════════════════════ -->
+<section class="py-5" style="background:linear-gradient(135deg,#fff1f2,#f0fdf4)">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="section-badge">Health Benefits</span>
+      <h2 class="fw-bold mt-2">Why Donate Blood?</h2>
+      <p class="text-muted">Donating blood is good for the recipient — and for you</p>
+    </div>
+    <div class="row g-4">
+      {% for icon, title, desc in [
+        ('💗','Save Up to 3 Lives','One unit of donated blood can be separated into components and save up to three different patients.'),
+        ('🫀','Healthier Heart','Donors are 88% less likely to suffer a heart attack and 33% less likely to acquire cardiovascular disease.'),
+        ('🔬','Free Health Screening','Your blood is tested for HIV, Hepatitis B & C, Malaria, Syphilis — at no cost to you.'),
+        ('⚖️','Iron Balance','Donating removes 225–250 mg of iron from your body, reducing risk of iron-overload diseases.'),
+        ('🧬','Cancer Risk Reduction','Regular donation is linked to lower risk of cancers — liver, lung, colon, stomach, throat.'),
+        ('😊','Feel Good Factor','Donating blood triggers endorphin release — the same feel-good chemicals as exercise.')
+      ] %}
+      <div class="col-md-4">
+        <div class="benefit-card h-100">
+          <div class="benefit-icon">{{ icon }}</div>
+          <h6 class="fw-bold mt-3">{{ title }}</h6>
+          <p class="text-muted small mb-0">{{ desc }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="text-center mt-5">
+      <a href="{{ url_for('public.about_donation') }}" class="btn btn-danger px-5 fw-600">Learn Everything About Donation →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ══ BEFORE YOU DONATE — CHECKLIST ════════════════════════════════════════ -->
+<section class="py-5 bg-white">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <span class="section-badge">Be Prepared</span>
+        <h2 class="fw-bold mt-2">Before You Donate</h2>
+        <p class="text-muted">Make sure you're ready to give blood safely</p>
+        <div class="checklist mt-4">
+          {% for item in [
+            ('✅','Age 18–65 years'),
+            ('✅','Weight above 50 kg'),
+            ('✅','Haemoglobin ≥ 12.5 g/dL'),
+            ('✅','Pulse: 60–100 bpm, regular'),
+            ('✅','Temperature normal (37°C)'),
+            ('✅','BP: 100–180 systolic, 50–100 diastolic'),
+            ('✅','No donation in last 90 days'),
+            ('✅','No alcohol in last 24 hours'),
+            ('✅','Good night sleep before donation'),
+            ('✅','Light meal 2–3 hours before')
+          ] %}
+          <div class="checklist-item">{{ item[0] }} {{ item[1] }}</div>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <span class="section-badge">After Donation</span>
+        <h2 class="fw-bold mt-2">Post Donation Care</h2>
+        <p class="text-muted">Take care of yourself after giving the gift of life</p>
+        <div class="checklist mt-4">
+          {% for item in [
+            ('💧','Drink plenty of fluids — at least 4 extra glasses'),
+            ('🍎','Eat iron-rich foods: spinach, beans, meat, fish'),
+            ('😴','Rest for 15 minutes at the donation site'),
+            ('🚫','Avoid strenuous activity for 24 hours'),
+            ('🩹','Keep bandage on for at least 4 hours'),
+            ('☀️','Avoid direct sunlight for a few hours'),
+            ('🚭','No smoking for at least 30 minutes'),
+            ('🍺','No alcohol for 24 hours post donation')
+          ] %}
+          <div class="checklist-item">{{ item[0] }} {{ item[1] }}</div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ LIVE INVENTORY SNAPSHOT ═══════════════════════════════════════════════ -->
+{% if inventory_snapshot %}
+<section class="py-5" style="background:#f0fdf4">
+  <div class="container">
+    <div class="text-center mb-4">
+      <span class="section-badge">Live Data</span>
+      <h2 class="fw-bold mt-2">Blood Availability — Visakhapatnam</h2>
+      <p class="text-muted">Real-time stock from registered blood banks</p>
+    </div>
+    <div class="row g-3 justify-content-center">
+      {% for bt, units in inventory_snapshot.items() %}
+      <div class="col-6 col-md-3 col-lg-1-5">
+        <div class="inv-snapshot-card {% if units < 5 %}inv-low{% elif units == 0 %}inv-critical{% endif %}">
+          <div class="inv-type">{{ bt }}</div>
+          <div class="inv-units">{{ units }}</div>
+          <div class="inv-label">units</div>
+          {% if units < 5 %}<div class="inv-status">⚠️ Low</div>{% endif %}
+          {% if units == 0 %}<div class="inv-status">🚨 Critical</div>{% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="text-center mt-4">
+      <a href="{{ url_for('public.inventory') }}" class="btn btn-teal px-5 fw-600">View Full Inventory →</a>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ══ CTA ════════════════════════════════════════════════════════════════════ -->
+<section class="py-5 cta-section">
+  <div class="container text-center">
+    <h2 class="fw-bold text-white">Ready to Save a Life?</h2>
+    <p class="text-white-50 mt-2 mb-4">Join {{ stats.donors }}+ donors in Visakhapatnam. Every 2 seconds, someone needs blood.</p>
+    <div class="d-flex gap-3 justify-content-center flex-wrap">
+      <a href="{{ url_for('auth.signup') }}" class="btn btn-light btn-lg fw-600 px-5">Register as Donor</a>
+      <a href="{{ url_for('public.about_donation') }}" class="btn btn-outline-light btn-lg px-5">Learn More</a>
+    </div>
+  </div>
+</section>
+
+<!-- ══ LIVE MAP ═══════════════════════════════════════════════════════════════ -->
+<section class="py-5 bg-white">
+  <div class="container">
+    <div class="text-center mb-4">
+      <span class="section-badge">Live Map</span>
+      <h2 class="fw-bold mt-2">Hospitals & Blood Banks Near You</h2>
+      <p class="text-muted">All registered facilities across Visakhapatnam — click any marker for details</p>
+    </div>
+    <div class="map-legend d-flex gap-4 justify-content-center mb-3 flex-wrap small fw-500">
+      <span><span class="map-dot" style="background:#2563eb"></span> Hospital</span>
+      <span><span class="map-dot" style="background:#dc2626"></span> Blood Bank</span>
+      <span class="text-muted">📍 Click a marker to see details</span>
+    </div>
+    <div id="homeMap" style="height:460px;border-radius:16px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,.12);"></div>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// ── Home Page Leaflet Map ─────────────────────────────────────────────────
+const map = L.map('homeMap').setView([17.6868, 83.2185], 12);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '© OpenStreetMap',
+  maxZoom: 18
+}).addTo(map);
+
+function makeIcon(color) {
+  return L.divIcon({
+    className: '',
+    html: `<div style="width:32px;height:32px;border-radius:50%;background:${color};border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;font-size:14px;"></div>`,
+    iconSize: [32, 32],
+    iconAnchor: [16, 16],
+    popupAnchor: [0, -18]
+  });
+}
+
+// ── Haversine Distance Calculation ──
+function getDistanceFromLatLonInKm(lat1, lon1, lat2, lon2) {
+  const R = 6371; // Radius of the earth in km
+  const dLat = (lat2 - lat1) * (Math.PI/180);
+  const dLon = (lon2 - lon1) * (Math.PI/180); 
+  const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+            Math.cos(lat1 * (Math.PI/180)) * Math.cos(lat2 * (Math.PI/180)) * 
+            Math.sin(dLon/2) * Math.sin(dLon/2); 
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)); 
+  return R * c; // Distance in km
+}
+
+let userLocation = null;
+
+// Try to get user location
+if (navigator.geolocation) {
+  navigator.geolocation.getCurrentPosition(pos => {
+    userLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+    // Optionally add user marker
+    L.circleMarker([userLocation.lat, userLocation.lng], {
+      color: '#10b981', fillColor: '#10b981', fillOpacity: 0.5, radius: 8
+    }).addTo(map).bindPopup('<strong>📍 You are here</strong>');
+  }, () => {
+    console.log("Geolocation denied or unavailable.");
+  });
+}
+
+fetch('/api/map-centers')
+  .then(r => r.json())
+  .then(centers => {
+    if (centers.length === 0) {
+      // Show Vizag demo markers if no data
+      L.marker([17.7231, 83.3012], {icon: makeIcon('#2563eb')})
+        .addTo(map).bindPopup('<strong>King George Hospital</strong><br>Demo Marker<br><a href="/sos" class="text-danger fw-bold">🚨 SOS</a>');
+      L.marker([17.6950, 83.2340], {icon: makeIcon('#dc2626')})
+        .addTo(map).bindPopup('<strong>Vizag Blood Bank</strong><br>Demo Marker');
+    } else {
+      centers.forEach(c => {
+        const color = c.type === 'hospital' ? '#2563eb' : '#dc2626';
+        const icon_emoji = c.type === 'hospital' ? '🏥' : '🩸';
+        const marker = L.marker([c.lat, c.lng], {icon: makeIcon(color)}).addTo(map);
+        
+        // Add click event to calculate distance when opened
+        marker.on('click', function() {
+          let distanceStr = '';
+          if (userLocation) {
+            const dist = getDistanceFromLatLonInKm(userLocation.lat, userLocation.lng, c.lat, c.lng);
+            distanceStr = `<div class="text-teal small mt-1 fw-bold"><i class="bi bi-geo-fill"></i> ${dist.toFixed(1)} km from you</div>`;
+          }
+          
+          const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lng}`;
+          
+          marker.bindPopup(`
+            <div style="min-width:200px">
+              <strong>${icon_emoji} ${c.name}</strong><br>
+              ${c.city ? '<span class="text-muted small">📍 ' + c.city + '</span><br>' : ''}
+              ${c.phone ? '<span class="small">📞 ' + c.phone + '</span><br>' : ''}
+              ${distanceStr}
+              <div class="d-flex gap-2 mt-2">
+                <a href="${directionsUrl}" target="_blank" class="btn btn-sm btn-outline-primary w-100 fw-bold"><i class="bi bi-cursor-fill"></i> Route</a>
+                <a href="/sos" class="btn btn-sm btn-danger w-100 fw-bold">🚨 SOS</a>
+              </div>
+            </div>
+          `).openPopup();
+        });
+      });
+    }
+  })
+  .catch(() => {});
+
+</script>
+{% endblock %}
+

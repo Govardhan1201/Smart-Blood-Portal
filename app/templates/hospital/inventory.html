@@ -1,0 +1,71 @@
+{% extends "base.html" %}{% block title %}Hospital Inventory{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold mb-0">📦 Hospital Inventory</h3>
+    <a href="{{ url_for('hospital.dashboard') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Back</a>
+  </div>
+  <!-- Add Item -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white border-0 pt-4 fw-600">Add Blood Stock</div>
+    <div class="card-body">
+      <form method="POST" class="row g-3 align-items-end">
+        <input type="hidden" name="action" value="add"/>
+        <div class="col-md-2"><label class="form-label">Group</label>
+          <select name="blood_group" class="form-select">{% for bg in blood_groups %}<option>{{ bg }}</option>{% endfor %}</select></div>
+        <div class="col-md-2"><label class="form-label">Rh</label>
+          <select name="rh_factor" class="form-select">{% for rh in rh_factors %}<option>{{ rh }}</option>{% endfor %}</select></div>
+        <div class="col-md-2"><label class="form-label">Units</label>
+          <input type="number" name="units_available" class="form-control" value="0" min="0"/></div>
+        <div class="col-md-3"><label class="form-label">Expiry Date</label>
+          <input type="date" name="expiry_date" class="form-control"/></div>
+        <div class="col-md-2"><label class="form-label">Location</label>
+          <input type="text" name="storage_location" class="form-control" placeholder="Ward B"/></div>
+        <div class="col-md-1"><button type="submit" class="btn btn-teal w-100">Add</button></div>
+      </form>
+    </div>
+  </div>
+  <!-- Inventory Table -->
+  <div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+      {% if items %}
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead class="table-light"><tr><th>Blood Type</th><th>Units</th><th>Expiry</th><th>Location</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+          {% for inv in items %}
+          <tr class="{% if inv.is_low_stock %}table-danger{% elif inv.is_expired %}table-secondary{% endif %}">
+            <td><strong>{{ inv.blood_type }}</strong></td>
+            <td>{{ inv.units_available }}</td>
+            <td>{{ inv.expiry_date.strftime('%d %b %Y') if inv.expiry_date else '—' }}</td>
+            <td>{{ inv.storage_location or '—' }}</td>
+            <td>
+              {% if inv.is_expired %}<span class="badge bg-secondary">Expired</span>
+              {% elif inv.is_low_stock %}<span class="badge bg-danger"><i class="bi bi-exclamation-triangle"></i> Low Stock</span>
+              {% else %}<span class="badge bg-success">OK</span>{% endif %}
+            </td>
+            <td>
+              <form method="POST" class="d-inline">
+                <input type="hidden" name="action" value="update"/>
+                <input type="hidden" name="inv_id" value="{{ inv.id }}"/>
+                <input type="number" name="units_available" value="{{ inv.units_available }}" class="form-control form-control-sm d-inline" style="width:70px"/>
+                <button class="btn btn-sm btn-outline-teal ms-1">Update</button>
+              </form>
+              <form method="POST" class="d-inline ms-1">
+                <input type="hidden" name="action" value="delete"/>
+                <input type="hidden" name="inv_id" value="{{ inv.id }}"/>
+                <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete?')"><i class="bi bi-trash"></i></button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state p-4 text-center"><p class="text-muted">No inventory items. Add stock above.</p></div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

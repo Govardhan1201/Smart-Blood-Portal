@@ -1,0 +1,21 @@
+{
+  "nav.home": "Home",
+  "nav.find_donors": "Find Donors",
+  "nav.blood_banks": "Blood Banks",
+  "home.hero_title": "Save Lives. Donate Blood. Be a Hero.",
+  "home.hero_subtitle": "Connect with compatible blood donors near Visakhapatnam in minutes. Our smart matching engine finds the right donor — fast.",
+  "home.become_donor": "Become a Donor",
+  "home.request_blood": "Request Blood",
+  "home.sos": "SOS Emergency",
+  "donor.dashboard": "Donor Dashboard",
+  "donor.profile": "My Profile",
+  "donor.history": "Donation History",
+  "seeker.dashboard": "Seeker Dashboard",
+  "seeker.new_request": "New Request",
+  "btn.save": "Save",
+  "btn.cancel": "Cancel",
+  "btn.submit": "Submit",
+  "btn.login": "Login",
+  "btn.signup": "Sign Up",
+  "btn.logout": "Logout"
+}

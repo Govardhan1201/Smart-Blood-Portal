@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+{% block title %}New Blood Request — BloodConnect{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width:740px">
+  <div class="mb-4">
+    <h3 class="fw-bold mb-1">🩸 New Blood Request</h3>
+    <p class="text-muted">Our matching engine finds compatible donors within 10 km instantly.</p>
+  </div>
+
+  <!-- For Self / For Friend Toggle -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+      <label class="form-label fw-600 mb-3">Who is this request for?</label>
+      <div class="d-flex gap-3">
+        <div class="flex-fill">
+          <input type="radio" class="btn-check" name="request_for" id="for_self" value="self" checked>
+          <label class="btn btn-outline-teal w-100 py-3 fw-600" for="for_self">
+            <i class="bi bi-person-fill d-block fs-3 mb-1"></i>
+            For Myself
+            <div class="small fw-normal text-muted mt-1">Auto-fills your details</div>
+          </label>
+        </div>
+        <div class="flex-fill">
+          <input type="radio" class="btn-check" name="request_for" id="for_friend" value="friend">
+          <label class="btn btn-outline-secondary w-100 py-3 fw-600" for="for_friend">
+            <i class="bi bi-people-fill d-block fs-3 mb-1"></i>
+            For a Friend / Family
+            <div class="small fw-normal text-muted mt-1">Fill patient details manually</div>
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <form method="POST" action="{{ url_for('seeker.new_request') }}" id="requestForm">
+    <input type="hidden" name="request_for_type" id="requestForType" value="self">
+
+    <!-- Patient Details (shown for friend only) -->
+    <div class="card border-0 shadow-sm mb-4" id="friendDetails" style="display:none">
+      <div class="card-header bg-white border-0 pt-4 fw-600">
+        <i class="bi bi-person-lines-fill text-secondary me-2"></i>Patient Details
+      </div>
+      <div class="card-body row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Patient Name *</label>
+          <input type="text" name="patient_name" class="form-control" placeholder="Full name of the patient"/>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Patient Age</label>
+          <input type="number" name="patient_age" class="form-control" placeholder="Age" min="0" max="120"/>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Relation to Patient *</label>
+          <select name="relation" class="form-select">
+            <option value="">Select</option>
+            <option value="Friend">Friend</option>
+            <option value="Parent">Parent</option>
+            <option value="Sibling">Sibling</option>
+            <option value="Spouse">Spouse</option>
+            <option value="Child">Child</option>
+            <option value="Relative">Relative</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Contact Phone</label>
+          <input type="tel" name="contact_phone" class="form-control" placeholder="Emergency contact number"/>
+        </div>
+      </div>
+    </div>
+
+    <!-- SOS Banner (self only) -->
+    <div id="sosBanner" class="alert alert-danger d-flex align-items-center gap-3 mb-4 border-0 shadow-sm">
+      <i class="bi bi-exclamation-octagon-fill fs-2"></i>
+      <div class="flex-fill">
+        <strong>Life-Threatening Emergency?</strong>
+        <div class="small mt-1">If you need blood immediately, trigger an SOS alert to alert all nearby hospitals and blood banks right now.</div>
+      </div>
+      <a href="{{ url_for('public.sos') }}" class="btn btn-danger btn-sm fw-bold px-4 pulse-btn">
+        <i class="bi bi-exclamation-triangle-fill me-1"></i> SOS Alert
+      </a>
+    </div>
+
+    <!-- Blood Requirement -->
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white border-0 pt-4 fw-600">
+        <i class="bi bi-droplet-fill text-danger me-2"></i>Blood Requirement
+      </div>
+      <div class="card-body row g-3">
+        <div class="col-md-4">
+          <label class="form-label">Blood Group *</label>
+          <select name="blood_group" id="bloodGroupField" class="form-select" required>
+            <option value="">Select</option>
+            {% for bg in blood_groups %}<option value="{{ bg }}" {% if seeker_profile and seeker_profile.blood_group == bg %}selected{% endif %}>{{ bg }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Rh Factor *</label>
+          <select name="rh_factor" id="rhFactorField" class="form-select">
+            {% for rh in rh_factors %}<option value="{{ rh }}" {% if seeker_profile and seeker_profile.rh_factor == rh %}selected{% endif %}>{{ rh }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Units Needed *</label>
+          <input type="number" name="units_needed" class="form-control" value="1" min="1" max="20" required/>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Urgency Level *</label>
+          <select name="urgency" class="form-select" required>
+            {% for u in urgency_levels %}<option value="{{ u }}">{{ u }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Hospital Name</label>
+          <input type="text" name="hospital_name" class="form-control" placeholder="King George Hospital"/>
+        </div>
+        <div class="col-12">
+          <label class="form-label">Notes / Patient Condition</label>
+          <textarea name="patient_notes" class="form-control" rows="2" placeholder="Reason, diagnosis, urgency details..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Location -->
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white border-0 pt-4 fw-600">
+        <i class="bi bi-geo-alt text-teal me-2"></i>Location <small class="text-muted fw-normal">(for finding nearby donors)</small>
+      </div>
+      <div class="card-body row g-3">
+        <div class="col-md-5">
+          <label class="form-label">Latitude</label>
+          <input type="number" name="latitude" id="lat" class="form-control" step="any" placeholder="17.6868"/>
+        </div>
+        <div class="col-md-5">
+          <label class="form-label">Longitude</label>
+          <input type="number" name="longitude" id="lon" class="form-control" step="any" placeholder="83.2185"/>
+        </div>
+        <div class="col-md-2 d-flex align-items-end">
+          <button type="button" class="btn btn-outline-teal w-100" onclick="getLocation()" title="Use my location">
+            <i class="bi bi-crosshair"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="alert alert-info small">
+      <i class="bi bi-info-circle me-2"></i>
+      Matching engine searches compatible donors within <strong>10 km</strong> who last donated more than <strong>90 days ago</strong>.
+    </div>
+    <button type="submit" class="btn btn-danger px-5 py-2 fw-600">
+      <i class="bi bi-search me-2"></i>Find Donors & Send Alerts
+    </button>
+    <a href="{{ url_for('seeker.dashboard') }}" class="btn btn-outline-secondary ms-3">Cancel</a>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/geolocation.js') }}"></script>
+<script>
+const selfRadio   = document.getElementById('for_self');
+const friendRadio = document.getElementById('for_friend');
+const friendBox   = document.getElementById('friendDetails');
+const sosBanner   = document.getElementById('sosBanner');
+const typeInput   = document.getElementById('requestForType');
+
+{% if seeker_profile %}
+const selfBloodGroup = "{{ seeker_profile.blood_group or '' }}";
+const selfRhFactor   = "{{ seeker_profile.rh_factor or '' }}";
+{% else %}
+const selfBloodGroup = '';
+const selfRhFactor   = '';
+{% endif %}
+
+function applyMode(mode) {
+  typeInput.value = mode;
+  if (mode === 'self') {
+    friendBox.style.display = 'none';
+    sosBanner.style.display = 'flex';
+    // auto-fill blood type from profile
+    if (selfBloodGroup) {
+      document.getElementById('bloodGroupField').value = selfBloodGroup;
+    }
+    if (selfRhFactor) {
+      document.getElementById('rhFactorField').value = selfRhFactor;
+    }
+  } else {
+    friendBox.style.display = 'block';
+    sosBanner.style.display = 'none';
+    // clear auto-filled values so friend can enter manually
+    document.getElementById('bloodGroupField').value = '';
+    document.getElementById('rhFactorField').value = '+';
+  }
+}
+
+selfRadio.addEventListener('change', () => applyMode('self'));
+friendRadio.addEventListener('change', () => applyMode('friend'));
+
+// init on page load
+applyMode('self');
+</script>
+{% endblock %}

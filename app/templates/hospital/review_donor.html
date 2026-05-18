@@ -1,0 +1,41 @@
+{% extends "base.html" %}{% block title %}Review Donor — Hospital{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width:640px">
+  <h3 class="fw-bold mb-1">📋 Review Donor</h3>
+  <p class="text-muted mb-4">{{ donor.user.full_name }} · {{ donor.blood_type }}</p>
+  <div class="alert alert-warning small"><i class="bi bi-exclamation-triangle me-2"></i>
+    <strong>Disclaimer:</strong> Uploaded documents are for preliminary review only. Final donor eligibility requires formal medical screening by qualified healthcare professionals.
+  </div>
+  {% if docs %}
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white border-0 pt-4 fw-600">Uploaded Documents</div>
+    <div class="card-body">
+      {% for doc in docs %}
+      <div class="d-flex align-items-center gap-3 py-2 border-bottom">
+        <i class="bi bi-file-earmark-medical fs-4 text-teal"></i>
+        <div><div class="fw-500">{{ doc.original_name }}</div><div class="text-muted small">{{ doc.doc_type }} · {{ doc.uploaded_at.strftime('%d %b %Y') }}</div></div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% else %}
+  <div class="alert alert-info">No documents uploaded by this donor yet.</div>
+  {% endif %}
+  <form method="POST">
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-body row g-3">
+        <div class="col-12"><label class="form-label fw-600">Update Verification Status</label>
+          <select name="status" class="form-select">
+            {% for s in ['Pending','Reviewed','Approved','Rejected'] %}
+            <option value="{{ s }}" {% if donor.verification_status==s %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+          </select></div>
+        <div class="col-12"><label class="form-label fw-600">Review Notes</label>
+          <textarea name="notes" class="form-control" rows="3" placeholder="Clinical notes, deferral reason, etc.">{{ donor.review_notes or '' }}</textarea></div>
+      </div>
+    </div>
+    <button type="submit" class="btn btn-teal px-5 fw-600">Save Review</button>
+    <a href="{{ url_for('hospital.dashboard') }}" class="btn btn-outline-secondary ms-3">Back</a>
+  </form>
+</div>
+{% endblock %}
